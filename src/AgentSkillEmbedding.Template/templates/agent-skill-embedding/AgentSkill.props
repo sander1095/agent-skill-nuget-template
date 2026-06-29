@@ -1,0 +1,37 @@
+<Project>
+
+  <!--
+    Import this file from your library .csproj to pack the embedded agent skill:
+
+        <Import Project="AgentSkill.props" />
+
+    It adds the three files the self-installing-skill pattern needs to your NuGet package:
+      * skills/MyLibrary/SKILL.md          - the skill, surfaced to AI agents in consuming repos
+      * skills/MyLibrary/.gitignore        - keeps the generated copy out of consumers' source control
+      * buildTransitive/<PackageId>.targets - copies the skill into the consumer on build
+
+    The .targets file MUST be named after your PackageId for NuGet to import it transitively,
+    which is why PackagePath below uses $(PackageId). Keep the .targets file name in sync with
+    your PackageId (rename MyLibrary.targets if they differ).
+
+    Set <EmbedAgentSkillInPackage>false</EmbedAgentSkillInPackage> to skip packing the skill.
+  -->
+  <PropertyGroup>
+    <EmbedAgentSkillInPackage Condition="'$(EmbedAgentSkillInPackage)' == ''">true</EmbedAgentSkillInPackage>
+  </PropertyGroup>
+
+  <ItemGroup Condition="'$(EmbedAgentSkillInPackage)' != 'false'">
+    <None Include="$(MSBuildThisFileDirectory)skills\MyLibrary\SKILL.md"
+          Pack="true"
+          PackagePath="skills/MyLibrary/SKILL.md" />
+
+    <None Include="$(MSBuildThisFileDirectory)skill.gitignore"
+          Pack="true"
+          PackagePath="skills/MyLibrary/.gitignore" />
+
+    <None Include="$(MSBuildThisFileDirectory)MyLibrary.targets"
+          Pack="true"
+          PackagePath="buildTransitive/$(PackageId).targets" />
+  </ItemGroup>
+
+</Project>
