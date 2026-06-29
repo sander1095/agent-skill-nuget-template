@@ -1,0 +1,48 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    This is a NuGet *template* package (PackageType=Template). It contains no compiled code;
+    it ships the `dotnet new agent-skill-embedding` template under templates/ as package content.
+  -->
+  <PropertyGroup>
+    <PackageType>Template</PackageType>
+    <PackageId>AgentSkillEmbedding.Templates</PackageId>
+    <Title>Self-installing Agent Skill embedding for NuGet libraries</Title>
+    <Description>A `dotnet new` template that scaffolds everything needed to ship a self-installing AI agent skill from your NuGet library: an MSBuild .targets file, a sample SKILL.md, a .gitignore and the packaging glue. Run `dotnet new agent-skill-embedding -n YourLibrary`.</Description>
+    <PackageTags>dotnet-new;templates;template;agent-skill;ai;agents;claude;msbuild;nuget;skill;buildTransitive</PackageTags>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+
+    <!-- Honour the .NET 10 request even though no build output is produced. -->
+    <TargetFramework>net10.0</TargetFramework>
+
+    <!-- Template package plumbing: ship content, not assemblies. -->
+    <IncludeContentInPack>true</IncludeContentInPack>
+    <IncludeBuildOutput>false</IncludeBuildOutput>
+    <ContentTargetFolders>content</ContentTargetFolders>
+    <EnableDefaultContentItems>false</EnableDefaultContentItems>
+    <SuppressDependenciesWhenPacking>true</SuppressDependenciesWhenPacking>
+    <!-- Include dotfiles such as .template.config and the scaffolded skill.gitignore. -->
+    <NoDefaultExcludes>true</NoDefaultExcludes>
+    <!-- NU5128: template packages legitimately ship no lib/ or dependencies. -->
+    <NoWarn>$(NoWarn);NU5128</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Content Include="templates\**\*" Exclude="templates\**\bin\**;templates\**\obj\**" />
+    <Compile Remove="**\*" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="..\..\README.md" Pack="true" PackagePath="\" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Tag-driven SemVer (e.g. tag `v1.2.3`). PrivateAssets keeps it out of the package. -->
+    <PackageReference Include="MinVer" Version="6.0.0" PrivateAssets="all" />
+  </ItemGroup>
+
+  <PropertyGroup>
+    <MinVerTagPrefix>v</MinVerTagPrefix>
+  </PropertyGroup>
+
+</Project>

@@ -1,0 +1,42 @@
+{
+  "$schema": "http://json.schemastore.org/template",
+  "author": "Sander ten Brinke",
+  "classifications": [ "Agent Skill", "AI", "NuGet", "MSBuild" ],
+  "identity": "AgentSkillEmbedding.SelfInstallingSkill",
+  "name": "Self-installing Agent Skill (NuGet embedding)",
+  "shortName": "agent-skill-embedding",
+  "description": "Scaffolds the files that let your NuGet library ship an AI agent skill that installs itself into a consumer's .agents/skills folder at build time: an MSBuild .targets file, a sample SKILL.md, a packaged .gitignore and the packing glue.",
+  "tags": {
+    "language": "C#",
+    "type": "item"
+  },
+  "sourceName": "MyLibrary",
+  "preferNameDirectory": false,
+  "symbols": {
+    "skillName": {
+      "type": "parameter",
+      "datatype": "text",
+      "replaces": "SKILL_DISPLAY_NAME",
+      "defaultValue": "MyLibrary",
+      "description": "Human-friendly name shown in the SKILL.md front matter. Defaults to the library name."
+    }
+  },
+  "primaryOutputs": [
+    { "path": "MyLibrary.targets" },
+    { "path": "AgentSkill.props" },
+    { "path": "skill.gitignore" },
+    { "path": "skills/MyLibrary/SKILL.md" }
+  ],
+  "postActions": [
+    {
+      "description": "Enable skill packing in your library.",
+      "actionId": "AC1156F7-BB77-4DB8-B28F-24EECFCD6B6F",
+      "continueOnError": true,
+      "manualInstructions": [
+        {
+          "text": "1) Import the generated props in your library .csproj:  <Import Project=\"AgentSkill.props\" />\n2) Make sure your PackageId matches the .targets file name so NuGet auto-imports it transitively.\n3) Edit skills/<library>/SKILL.md with real usage guidance.\n4) Pack & publish. See AGENT-SKILL-EMBEDDING.md for the full walkthrough."
+        }
+      ]
+    }
+  ]
+}

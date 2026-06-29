@@ -1,0 +1,93 @@
+name: CI
+
+on:
+  push:
+    branches: [ main ]
+    tags: [ 'v*' ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+  DOTNET_SKIP_FIRST_TIME_EXPERIENCE: true
+
+jobs:
+  build:
+    name: Build, pack & smoke-test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # MinVer needs full history + tags to compute the version.
+
+      - name: Setup .NET 10
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Restore
+        run: dotnet restore
+
+      - name: Pack
+        run: dotnet pack -c Release --no-restore -o artifacts
+
+      - name: Smoke-test the template
+        shell: bash
+        run: |
+          set -euo pipefail
+          dotnet new install ./artifacts/*.nupkg
+          work="$(mktemp -d)"
+          pushd "$work"
+          dotnet new agent-skill-embedding -n Contoso.Widgets --skillName "Contoso Widgets"
+          echo "--- generated files ---"
+          find . -type f | sort
+          test -f "Contoso.Widgets.targets"
+          test -f "AgentSkill.props"
+          test -f "skill.gitignore"
+          test -f "skills/Contoso.Widgets/SKILL.md"
+          test -f "AGENT-SKILL-EMBEDDING.md"
+          grep -q "Contoso.Widgets" "Contoso.Widgets.targets"
+          grep -q "skills/Contoso.Widgets/SKILL.md" "AgentSkill.props"
+          grep -q "name: Contoso Widgets" "skills/Contoso.Widgets/SKILL.md"
+          popd
+          echo "Smoke test passed."
+
+      - name: Upload package artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: nuget-packages
+          path: artifacts/*.nupkg
+          if-no-files-found: error
+
+  publish:
+    name: Publish to NuGet.org
+    needs: build
+    runs-on: ubuntu-latest
+    if: startsWith(github.ref, 'refs/tags/v')
+    permissions:
+      contents: read
+    environment: nuget
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup .NET 10
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Pack
+        run: dotnet pack -c Release -o artifacts
+
+      - name: Push to NuGet.org
+        run: >
+          dotnet nuget push "artifacts/*.nupkg"
+          --api-key "${{ secrets.NUGET_API_KEY }}"
+          --source https://api.nuget.org/v3/index.json
+          --skip-duplicate
